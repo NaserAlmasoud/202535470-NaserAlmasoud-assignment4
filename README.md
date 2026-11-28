@@ -56,6 +56,7 @@ My personal portfolio web application, built with plain HTML, CSS and JavaScript
 │   └── technical-documentation.md
 ├── presentation/
 │   ├── slides.pdf              # Presentation slides
+│   ├── script.md               # Timed speaking notes for the video
 │   └── demo-video.mp4          # 5–7 minute video presentation
 ├── .nojekyll                   # Tells GitHub Pages to serve the files as they are
 └── .gitignore
