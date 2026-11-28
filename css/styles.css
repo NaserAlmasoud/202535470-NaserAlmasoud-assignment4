@@ -188,6 +188,14 @@ section {
   color: var(--ink);
 }
 
+/* Inline SVG icons: sized like text and coloured by the surrounding text colour */
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: -0.125em;
+}
+
 /* Light/dark button: margin-left auto pushes it (and the menu) to the right */
 .theme-toggle {
   margin-left: auto;
@@ -283,10 +291,6 @@ section {
   line-height: 32px;
   color: var(--ink-muted);
   margin: 0 0 var(--space-4);
-}
-
-.about__intro {
-  margin: 0 0 var(--space-8);
 }
 
 .about__actions {
@@ -458,12 +462,12 @@ section {
   background: linear-gradient(135deg, #3b3d8e, #2b5f8e);
 }
 
-.project__cover i {
+.project__cover .icon {
   opacity: 0.85;
   transition: transform 0.3s;
 }
 
-.project:hover .project__cover i {
+.project:hover .project__cover .icon {
   transform: scale(1.12);
 }
 
@@ -566,6 +570,8 @@ section {
 }
 
 .cf__error-icon {
+  display: block;
+  margin-inline: auto;
   font-size: 2rem;
   color: var(--warning);
   margin-bottom: var(--space-3);

@@ -107,7 +107,6 @@ const PROJECTS = [
 ];
 
 const CATEGORY_LABELS = { ai: "AI", data: "Data Science", web: "Web Dev" };
-const CATEGORY_ICONS = { ai: "fa-brain", data: "fa-chart-line", web: "fa-code" };
 
 function setupProjects() {
   const grid = document.getElementById("projectGrid");
@@ -140,7 +139,7 @@ function setupProjects() {
     grid.innerHTML = visible.map((p) => `
       <article class="project">
         <div class="project__cover project__cover--${p.category}">
-          <i class="fa-solid ${CATEGORY_ICONS[p.category]}" aria-hidden="true"></i>
+          <svg class="icon" aria-hidden="true"><use href="#i-${p.category}"></use></svg>
           ${p.sample ? '<span class="project__sample">Sample</span>' : ""}
         </div>
         <div class="project__body">
