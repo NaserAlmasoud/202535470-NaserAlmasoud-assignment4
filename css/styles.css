@@ -590,6 +590,124 @@ section {
   gap: var(--space-3);
 }
 
+/* ---------- Codeforces rating chart ---------- */
+.chart {
+  margin: var(--space-8) 0 0;
+}
+
+.chart__title {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chart__status {
+  color: var(--ink-muted);
+}
+
+.chart__plot {
+  position: relative; /* the tooltip is placed inside this box */
+}
+
+.chart__plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y; /* let phones scroll the page while dragging across the chart */
+}
+
+/* thin, quiet grid and axis text so the line stands out */
+.chart__grid {
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+}
+
+.chart__axis {
+  font-size: 12px;
+  fill: var(--ink-muted);
+}
+
+.chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* dots get a ring in the panel colour so they stay visible where the line crosses them */
+.chart__dot,
+.chart__focus {
+  fill: var(--accent);
+  stroke: var(--bg-raised);
+  stroke-width: 2;
+}
+
+.chart__label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.chart__cross {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart__tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: 220px;
+  padding: var(--space-2) var(--space-3);
+  transform: translate(12px, -50%);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  color: var(--ink-muted);
+  pointer-events: none; /* the pointer stays on the chart, not the tooltip */
+}
+
+.chart__tip[hidden] {
+  display: none;
+}
+
+.chart__tip.is-left {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+.chart__tip strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.chart__table {
+  margin-top: var(--space-4);
+}
+
+.chart__table summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.chart__table table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.chart__table th,
+.chart__table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
 /* "Couldn't refresh, so this is saved data from …" under GitHub / Codeforces */
 .cache-note {
   margin: var(--space-4) 0 0;

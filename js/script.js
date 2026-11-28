@@ -8,6 +8,7 @@
    3a. Shared API helpers: timeout, saved copy of the last good data
    3b. GitHub repositories from the GitHub API
    3c. Offline notice
+   3d. Codeforces rating history chart (SVG, no library)
    4. Contact form validation, counter, Send enabled only when valid
    5. Fade sections in while scrolling    (animation)
    6. Time on site timer
@@ -296,10 +297,183 @@ function setupOfflineNotice() {
   window.addEventListener("offline", update);
   window.addEventListener("online", () => {
     update();
-    loadCodeforces(); // refresh both sections now that the connection is back
+    loadCodeforces(); // refresh the live sections now that the connection is back
+    loadRatingHistory();
     loadGitHub();
   });
   update();
+}
+
+/* ---------- 3d. Codeforces rating history chart ---------- */
+const CF_HISTORY_URL = "https://codeforces.com/api/user.rating?handle=Naser_md";
+let ratingHistory = []; // the contests currently drawn, kept so the chart can be redrawn on resize
+
+async function loadRatingHistory() {
+  const status = document.getElementById("cfChartStatus");
+  status.hidden = false;
+  status.textContent = "Loading rating history…";
+
+  let contests;
+  try {
+    const data = await fetchJSON(CF_HISTORY_URL);
+    if (data.status !== "OK") throw new Error(data.comment);
+    // keep only what the chart needs
+    contests = data.result.map((c) => ({
+      name: c.contestName, rank: c.rank, rating: c.newRating, time: c.ratingUpdateTimeSeconds * 1000,
+    }));
+    saveCache("cache-cf-history", contests);
+  } catch (err) {
+    contests = readCache("cache-cf-history")?.data;
+    if (!contests) {
+      status.textContent = "Couldn't load the rating history. Press Try again above, or check back later.";
+      return;
+    }
+  }
+
+  if (contests.length === 0) {
+    status.textContent = "No rated contests yet.";
+    return;
+  }
+  status.hidden = true;
+  document.getElementById("cfChartPlot").hidden = false; // must be visible before measuring its width
+  ratingHistory = contests;
+  drawRatingChart(contests);
+}
+
+// redraw the chart at the new width when the window is resized (once per resize burst)
+function setupChartResize() {
+  let timer;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (ratingHistory.length) drawRatingChart(ratingHistory);
+    }, 150);
+  });
+}
+
+function drawRatingChart(contests) {
+  const svg = document.getElementById("cfChartSvg");
+  const tip = document.getElementById("cfChartTip");
+  const NS = "http://www.w3.org/2000/svg";
+  // draw at the real on-screen width so text stays 12px on phones and desktops
+  const W = svg.parentElement.clientWidth || 640;
+  const H = W < 480 ? 200 : 240;
+  const PAD = { top: 16, right: 16, bottom: 28, left: 44 };
+
+  // y range: round outward to the nearest 100 so the grid lines land on round numbers
+  const ratings = contests.map((c) => c.rating);
+  const yMin = Math.floor((Math.min(...ratings) - 50) / 100) * 100;
+  const yMax = Math.ceil((Math.max(...ratings) + 50) / 100) * 100;
+  const t0 = contests[0].time, t1 = contests.at(-1).time;
+
+  // data value -> pixel position
+  const x = (t) => PAD.left + (t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - PAD.left - PAD.right);
+  const y = (r) => H - PAD.bottom - ((r - yMin) / (yMax - yMin)) * (H - PAD.top - PAD.bottom);
+  const fmtDate = (t) => new Date(t).toLocaleDateString([], { month: "short", year: "numeric" });
+
+  // small helper to create an SVG element with attributes
+  function el(tag, attrs, parent = svg) {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    parent.appendChild(node);
+    return node;
+  }
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("aria-label", `Codeforces rating over ${contests.length} contests, latest ${ratings.at(-1)}.`);
+  svg.replaceChildren();
+
+  // horizontal grid lines with rating labels (about 4 steps)
+  const step = Math.max(100, Math.ceil((yMax - yMin) / 4 / 100) * 100);
+  for (let r = yMin; r <= yMax; r += step) {
+    el("line", { class: "chart__grid", x1: PAD.left, x2: W - PAD.right, y1: y(r), y2: y(r) });
+    el("text", { class: "chart__axis", x: PAD.left - 8, y: y(r) + 4, "text-anchor": "end" }).textContent = r;
+  }
+
+  // first and last dates under the x axis
+  el("text", { class: "chart__axis", x: PAD.left, y: H - 8 }).textContent = fmtDate(t0);
+  if (t1 !== t0) el("text", { class: "chart__axis", x: W - PAD.right, y: H - 8, "text-anchor": "end" }).textContent = fmtDate(t1);
+
+  // the rating line, then a dot per contest (dots only when there is room for them)
+  el("polyline", { class: "chart__line", points: contests.map((c) => `${x(c.time)},${y(c.rating)}`).join(" ") });
+  if (contests.length <= 40) contests.forEach((c) => el("circle", { class: "chart__dot", cx: x(c.time), cy: y(c.rating), r: 4 }));
+
+  // label the latest rating directly, so the key number is readable without hovering
+  const last = contests.at(-1);
+  el("text", { class: "chart__label", x: x(last.time) - 8, y: y(last.rating) - 10, "text-anchor": "end" }).textContent = last.rating;
+
+  // hover layer: a vertical crosshair and a highlighted dot that snap to the nearest contest
+  const cross = el("line", { class: "chart__cross", y1: PAD.top, y2: H - PAD.bottom, visibility: "hidden" });
+  const focusDot = el("circle", { class: "chart__focus", r: 6, visibility: "hidden" });
+  let current = contests.length - 1;
+
+  function show(i) {
+    current = i;
+    const c = contests[i];
+    cross.setAttribute("x1", x(c.time));
+    cross.setAttribute("x2", x(c.time));
+    focusDot.setAttribute("cx", x(c.time));
+    focusDot.setAttribute("cy", y(c.rating));
+    cross.setAttribute("visibility", "visible");
+    focusDot.setAttribute("visibility", "visible");
+
+    // contest names come from the API, so they are inserted with textContent, not innerHTML
+    const change = i > 0 ? c.rating - contests[i - 1].rating : 0;
+    tip.replaceChildren();
+    const value = document.createElement("strong");
+    value.textContent = `${c.rating}${i > 0 ? ` (${change >= 0 ? "+" : ""}${change})` : ""}`;
+    const name = document.createElement("span");
+    name.textContent = c.name;
+    const meta = document.createElement("small");
+    meta.textContent = `${new Date(c.time).toLocaleDateString()} · rank ${c.rank}`;
+    tip.append(value, name, meta);
+    tip.hidden = false;
+
+    // place the tooltip next to the point, flipping to the left near the right edge
+    const box = svg.getBoundingClientRect();
+    const px = (x(c.time) / W) * box.width;
+    tip.style.top = `${(y(c.rating) / H) * box.height}px`;
+    tip.style.left = `${px}px`;
+    tip.classList.toggle("is-left", px > box.width * 0.6);
+  }
+
+  function hide() {
+    cross.setAttribute("visibility", "hidden");
+    focusDot.setAttribute("visibility", "hidden");
+    tip.hidden = true;
+  }
+
+  // find the contest closest to the pointer along x
+  svg.onpointermove = (event) => {
+    const box = svg.getBoundingClientRect();
+    const px = ((event.clientX - box.left) / box.width) * W;
+    let best = 0;
+    contests.forEach((c, i) => {
+      if (Math.abs(x(c.time) - px) < Math.abs(x(contests[best].time) - px)) best = i;
+    });
+    show(best);
+  };
+  svg.onpointerleave = hide;
+  svg.onfocus = () => show(current);
+  svg.onblur = hide;
+  svg.onkeydown = (event) => {
+    if (event.key === "ArrowLeft" && current > 0) show(current - 1);
+    else if (event.key === "ArrowRight" && current < contests.length - 1) show(current + 1);
+  };
+
+  // the same data as a table, newest first, for anyone who can't use the chart
+  const rows = document.getElementById("cfChartRows");
+  rows.replaceChildren(...contests.slice().reverse().map((c) => {
+    const tr = document.createElement("tr");
+    [new Date(c.time).toLocaleDateString(), c.name, c.rank, c.rating].forEach((v) => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+
+  document.getElementById("cfChartTable").hidden = false;
 }
 
 /* ---------- 4. Contact form validation ---------- */
@@ -454,7 +628,12 @@ document.addEventListener("DOMContentLoaded", () => {
   setupOfflineNotice();
   document.getElementById("year").textContent = new Date().getFullYear();
   loadCodeforces();
-  document.getElementById("cfRetry").addEventListener("click", loadCodeforces);
+  loadRatingHistory();
+  setupChartResize();
+  document.getElementById("cfRetry").addEventListener("click", () => {
+    loadCodeforces();
+    loadRatingHistory();
+  });
   loadGitHub();
   document.getElementById("ghRetry").addEventListener("click", loadGitHub);
 });

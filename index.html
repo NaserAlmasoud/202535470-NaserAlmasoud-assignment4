@@ -184,6 +184,24 @@
           </dl>
           <p class="cache-note" id="cfNote" hidden></p>
         </div>
+
+        <!-- Rating history chart (SVG drawn by js/script.js from the Codeforces API) -->
+        <figure class="chart" id="cfChart">
+          <figcaption class="chart__title">Rating after each contest</figcaption>
+          <p class="chart__status" id="cfChartStatus" role="status">Loading rating history…</p>
+          <div class="chart__plot" id="cfChartPlot" hidden>
+            <svg id="cfChartSvg" role="img" tabindex="0" aria-describedby="cfChartHelp"></svg>
+            <div class="chart__tip" id="cfChartTip" hidden></div>
+          </div>
+          <p class="visually-hidden" id="cfChartHelp">Use the left and right arrow keys to move between contests.</p>
+          <details class="chart__table" id="cfChartTable" hidden>
+            <summary>Show as a table</summary>
+            <table>
+              <thead><tr><th scope="col">Date</th><th scope="col">Contest</th><th scope="col">Rank</th><th scope="col">Rating</th></tr></thead>
+              <tbody id="cfChartRows"></tbody>
+            </table>
+          </details>
+        </figure>
       </div>
     </section>
 
