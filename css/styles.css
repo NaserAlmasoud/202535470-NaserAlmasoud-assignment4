@@ -446,7 +446,7 @@ section {
   place-items: center;
   aspect-ratio: 16 / 7;
   font-size: 2.5rem;
-  color: var(--ink);
+  color: #eff0fa; /* covers are dark gradients in both themes, so the icon is always light */
   border-bottom: 1px solid var(--border-hairline);
 }
 
