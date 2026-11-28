@@ -590,6 +590,36 @@ section {
   gap: var(--space-3);
 }
 
+/* "Couldn't refresh, so this is saved data from …" under GitHub / Codeforces */
+.cache-note {
+  margin: var(--space-4) 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* Fixed bar at the bottom of the screen while offline */
+.offline-banner {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-4);
+  z-index: 100;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.offline-banner[hidden] {
+  display: none;
+}
+
 .cf__handle {
   margin: 0 0 var(--space-4);
   font-family: var(--font-display);

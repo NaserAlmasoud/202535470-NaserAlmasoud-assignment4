@@ -5,7 +5,9 @@
    1. Mobile navigation menu
    2. Projects: filter by category + level, then sort
    3. Codeforces stats from the public API (data handling + feedback)
+   3a. Shared API helpers: timeout, saved copy of the last good data
    3b. GitHub repositories from the GitHub API
+   3c. Offline notice
    4. Contact form validation, counter, Send enabled only when valid
    5. Fade sections in while scrolling    (animation)
    6. Time on site timer
@@ -165,33 +167,79 @@ function setupProjects() {
   render();
 }
 
+/* ---------- 3a. Shared helpers for the two APIs ---------- */
+
+// fetch JSON, but give up after 8 seconds and treat HTTP errors (404, 403 rate limit…) as failures
+async function fetchJSON(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// keep the last good answer so the section still shows something if the next request fails
+function saveCache(key, data) {
+  localStorage.setItem(key, JSON.stringify({ data, savedAt: Date.now() }));
+}
+
+function readCache(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null; // missing or damaged cache: behave as if there is none
+  }
+}
+
+// "Showing saved data from 28 Nov, 21:05" note under a section, or hide it
+function showCacheNote(id, savedAt) {
+  const note = document.getElementById(id);
+  note.hidden = !savedAt;
+  if (savedAt) {
+    const when = new Date(savedAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    note.textContent = `Couldn't refresh, so this is saved data from ${when}.`;
+  }
+}
+
 /* ---------- 3. Codeforces stats from the public API ---------- */
 const CF_URL = "https://codeforces.com/api/user.info?handles=Naser_md";
+
+function renderCodeforces(user) {
+  document.getElementById("cfHandle").textContent = user.handle;
+  document.getElementById("cfRating").textContent = user.rating || "Unrated";
+  document.getElementById("cfMaxRating").textContent = user.maxRating || "–";
+  document.getElementById("cfRank").textContent = user.rank || "Unrated";
+  document.getElementById("cfMaxRank").textContent = user.maxRank || "–";
+  document.getElementById("cfContent").hidden = false;
+}
 
 async function loadCodeforces() {
   const loading = document.getElementById("cfLoading");
   const error = document.getElementById("cfError");
-  const content = document.getElementById("cfContent");
 
   loading.hidden = false;
   error.hidden = true;
-  content.hidden = true;
+  document.getElementById("cfContent").hidden = true;
 
   try {
-    const response = await fetch(CF_URL);
-    const data = await response.json();
+    const data = await fetchJSON(CF_URL);
     if (data.status !== "OK") throw new Error(data.comment);
-
-    const user = data.result[0];
-    document.getElementById("cfHandle").textContent = user.handle;
-    document.getElementById("cfRating").textContent = user.rating || "Unrated";
-    document.getElementById("cfMaxRating").textContent = user.maxRating || "–";
-    document.getElementById("cfRank").textContent = user.rank || "Unrated";
-    document.getElementById("cfMaxRank").textContent = user.maxRank || "–";
-    content.hidden = false;
+    renderCodeforces(data.result[0]);
+    saveCache("cache-cf", data.result[0]);
+    showCacheNote("cfNote", null);
   } catch (err) {
-    // No internet, Codeforces down, or a bad response: tell the user what to do
-    error.hidden = false;
+    // No internet, timeout, or Codeforces down: use saved data if we have it, otherwise show the error box
+    const cached = readCache("cache-cf");
+    if (cached) {
+      renderCodeforces(cached.data);
+      showCacheNote("cfNote", cached.savedAt);
+    } else {
+      error.hidden = false;
+    }
   } finally {
     loading.hidden = true;
   }
@@ -200,6 +248,16 @@ async function loadCodeforces() {
 /* ---------- 3b. GitHub repositories from the GitHub API ---------- */
 const GH_URL = "https://api.github.com/users/NaserAlmasoud/repos?sort=updated&per_page=6";
 
+function renderGitHub(repos) {
+  // these are my own repos, so their text is trusted (same approach as the project cards)
+  document.getElementById("ghList").innerHTML = repos.map((repo) => `
+    <li class="gh__repo">
+      <a href="${repo.html_url}" target="_blank" rel="noopener">${repo.name}</a>
+      <p>${repo.description || "No description yet."}</p>
+      <small>${repo.language || "Code"} · ★ ${repo.stargazers_count}</small>
+    </li>`).join("");
+}
+
 async function loadGitHub() {
   const list = document.getElementById("ghList");
   const error = document.getElementById("ghError");
@@ -207,22 +265,41 @@ async function loadGitHub() {
   list.innerHTML = "<li>Loading repositories…</li>";
 
   try {
-    const response = await fetch(GH_URL);
-    if (!response.ok) throw new Error(response.status);
-    const repos = await response.json();
-
-    // these are my own repos, so their text is trusted (same approach as the project cards)
-    list.innerHTML = repos.map((repo) => `
-      <li class="gh__repo">
-        <a href="${repo.html_url}" target="_blank" rel="noopener">${repo.name}</a>
-        <p>${repo.description || "No description yet."}</p>
-        <small>${repo.language || "Code"} · ★ ${repo.stargazers_count}</small>
-      </li>`).join("");
+    const repos = await fetchJSON(GH_URL);
+    // keep only the fields we show, so the saved copy stays small
+    const slim = repos.map(({ name, html_url, description, language, stargazers_count }) =>
+      ({ name, html_url, description, language, stargazers_count }));
+    renderGitHub(slim);
+    saveCache("cache-gh", slim);
+    showCacheNote("ghNote", null);
   } catch (err) {
-    // offline, GitHub down, or hourly limit (60 requests) reached
-    list.innerHTML = "";
-    error.hidden = false;
+    // offline, timeout, GitHub down, or hourly limit (60 requests) reached
+    const cached = readCache("cache-gh");
+    if (cached) {
+      renderGitHub(cached.data);
+      showCacheNote("ghNote", cached.savedAt);
+    } else {
+      list.innerHTML = "";
+      error.hidden = false;
+    }
   }
+}
+
+/* ---------- 3c. Tell the visitor when they go offline, and reload data when back ---------- */
+function setupOfflineNotice() {
+  const banner = document.getElementById("offlineBanner");
+
+  function update() {
+    banner.hidden = navigator.onLine;
+  }
+
+  window.addEventListener("offline", update);
+  window.addEventListener("online", () => {
+    update();
+    loadCodeforces(); // refresh both sections now that the connection is back
+    loadGitHub();
+  });
+  update();
 }
 
 /* ---------- 4. Contact form validation ---------- */
@@ -374,6 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupThemeToggle();
   setupSectionToggles();
   setupActiveNav();
+  setupOfflineNotice();
   document.getElementById("year").textContent = new Date().getFullYear();
   loadCodeforces();
   document.getElementById("cfRetry").addEventListener("click", loadCodeforces);

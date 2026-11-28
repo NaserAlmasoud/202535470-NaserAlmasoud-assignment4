@@ -23,6 +23,11 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- Shown by js/script.js while the browser has no connection -->
+  <div class="offline-banner" id="offlineBanner" role="status" hidden>
+    You're offline. Live sections will refresh when the connection is back.
+  </div>
+
   <!-- ========== Header & navigation ========== -->
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
@@ -134,6 +139,7 @@
       <p class="section-intro">My latest public repositories, loaded live from the GitHub API.</p>
 
       <ul class="gh__list" id="ghList"></ul>
+      <p class="cache-note" id="ghNote" hidden></p>
       <div class="cf__error" id="ghError" role="alert" hidden>
         <p class="cf__error-text">Couldn't load repositories. You may be offline or GitHub is busy.</p>
         <button class="btn btn--primary" type="button" id="ghRetry">Try again</button>
@@ -176,6 +182,7 @@
             <div class="cf__stat"><dt>Rank</dt><dd id="cfRank"></dd></div>
             <div class="cf__stat"><dt>Max rank</dt><dd id="cfMaxRank"></dd></div>
           </dl>
+          <p class="cache-note" id="cfNote" hidden></p>
         </div>
       </div>
     </section>
