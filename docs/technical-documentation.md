@@ -242,10 +242,12 @@ Everything used (`fetch`, `AbortController`, `async/await`, optional chaining `?
 
 | Browser | Desktop | Mobile |
 |---|---|---|
-| Chrome / Chromium | ✅ (tested at 320, 375, 768, 1024 and 1440px) | ✅ |
-| Edge | *(update after testing)* | – |
-| Firefox | *(update after testing)* | – |
-| Safari | *(update after testing)* | *(update after testing)* |
+| Chrome / Chromium | ✅ (headless, tested at 320, 375, 768, 1024 and 1440px) | ✅ (headless, phone widths) |
+| Edge | Not tested | – |
+| Firefox | Not tested | – |
+| Safari | Not tested | Not tested |
+
+**Live site:** the deployed GitHub Pages version (https://naseralmasoud.github.io/202535470-NaserAlmasoud-assignment4/) was checked by me and every feature works, including the live GitHub and Codeforces data and the rating chart.
 
 ## 11. Testing checklist
 
@@ -259,7 +261,8 @@ Tested in headless Chromium, with the APIs replaced by fake responses where need
 - [x] Chart: tooltip on hover and with arrow keys, table rows match, light and dark themes, 375px phone, redraw on resize, empty and error states
 - [x] No horizontal scrolling and no JavaScript errors at 320, 375, 768, 1024 and 1440px
 - [x] Lighthouse report run (section 8)
-- [ ] Checked on the live site in Firefox, Safari and a real phone
+- [x] Live GitHub Pages site checked: every feature works with the real APIs
+- [ ] Checked in Firefox, Safari and on a real phone
 
 ## 12. Challenges and future work
 
