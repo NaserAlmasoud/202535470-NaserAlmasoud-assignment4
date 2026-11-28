@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio of Naser Almasoud, computer science student at KFUPM interested in AI and competitive programming.">
+  <title>Naser Almasoud | Portfolio</title>
+
+  <!-- Personal Site Theme (dark palette, self-hosted Manrope + Source Serif 4 fonts), then the portfolio's own layout -->
+  <!-- Apply the saved theme (or the device setting) before the page draws, so it doesn't flash -->
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme")
+      || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  </script>
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Icons are not needed for the first paint, so load them without blocking (media="print" trick) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ========== Header & navigation ========== -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="nav__logo" href="#about" aria-label="Naser Almasoud, back to top">NA</a>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light/dark mode">
+        <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+      </button>
+
+      <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">
+        <span class="visually-hidden">Open menu</span>
+        <span class="nav__bar"></span>
+        <span class="nav__bar"></span>
+      </button>
+
+      <ul class="nav__menu" id="navMenu">
+        <li><a class="nav__link" href="#about">About</a></li>
+        <li><a class="nav__link" href="#skills">Skills</a></li>
+        <li><a class="nav__link" href="#projects">Projects</a></li>
+        <li><a class="nav__link" href="#github">GitHub</a></li>
+        <li><a class="nav__link" href="#codeforces">Codeforces</a></li>
+        <li><a class="nav__link" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ========== About Me ========== -->
+    <section id="about" class="about container">
+      <div class="about__text">
+        <p class="about__greeting"><span class="about__greeting-text" id="greeting">Hello.</span></p>
+        <button class="name-btn" id="nameBtn" type="button">What's your name?</button>
+        <h1 class="about__name">I'm Naser Almasoud.</h1>
+        <p class="about__tagline">A computer science student interested in problem solving, algorithms and AI.</p>
+        <div class="about__actions">
+          <a class="btn btn--primary" href="#projects">See my projects</a>
+          <a class="btn btn--ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <div class="profile">
+        <img class="about__photo" src="assets/images/profile.webp" alt="Illustrated portrait of Naser Almasoud" width="280" height="280">
+        <div class="social-links">
+          <a href="https://x.com/Naser_Almasoud" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="https://www.linkedin.com/in/naser-almasoud-5b030832a/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="mailto:me@naser.md" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Skills (optional extra section) ========== -->
+    <section id="skills" class="skills container">
+      <h2 class="section-title">Skills</h2>
+      <button class="section-toggle" type="button" aria-expanded="true">Hide</button>
+      <ul class="skills__list">
+        <li>Problem Solving</li>
+        <li>C++</li>
+        <li>Python</li>
+        <li>Machine Learning</li>
+        <li>Web development</li>
+        <li>Data Analysis</li>
+      </ul>
+    </section>
+
+    <!-- ========== Projects ========== -->
+    <section id="projects" class="projects container">
+      <h2 class="section-title">Projects</h2>
+      <p class="section-intro">Filter by area and level, then sort the results.</p>
+
+      <!-- Controls: the cards below are built by js/script.js from the PROJECTS array -->
+      <div class="projects__controls">
+        <div class="filters" role="group" aria-label="Filter projects by area">
+          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI</button>
+          <button class="filter-btn" type="button" data-filter="data" aria-pressed="false">Data Science</button>
+          <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web Dev</button>
+        </div>
+
+        <!-- Level and sort work together with the category filter -->
+        <div class="projects__selects">
+          <select id="levelSelect" aria-label="Filter by level">
+            <option value="all">All levels</option>
+            <option value="beginner">Beginner</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort projects">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="az">A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="projects__grid" id="projectGrid">
+        <!-- Fallback if JavaScript is turned off -->
+        <noscript><p>Turn on JavaScript to see the project list.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ========== GitHub repositories (live data from the GitHub API) ========== -->
+    <section id="github" class="container">
+      <h2 class="section-title">GitHub Repositories</h2>
+      <p class="section-intro">My latest public repositories, loaded live from the GitHub API.</p>
+
+      <ul class="gh__list" id="ghList"></ul>
+      <div class="cf__error" id="ghError" role="alert" hidden>
+        <p class="cf__error-text">Couldn't load repositories. You may be offline or GitHub is busy.</p>
+        <button class="btn btn--primary" type="button" id="ghRetry">Try again</button>
+      </div>
+    </section>
+
+    <!-- ========== Codeforces (live data from a public API) ========== -->
+    <section id="codeforces" class="cf container">
+      <h2 class="section-title">Competitive Programming</h2>
+      <button class="section-toggle" type="button" aria-expanded="true">Hide</button>
+      <p class="section-intro">
+        Live stats from my <a href="https://codeforces.com/profile/Naser_md" target="_blank" rel="noopener">Codeforces profile</a>,
+        loaded from the Codeforces API.
+      </p>
+
+      <div class="cf__panel">
+        <!-- Loading -->
+        <div class="cf__loading" id="cfLoading" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading Codeforces stats…</span>
+        </div>
+
+        <!-- Error -->
+        <div class="cf__error" id="cfError" role="alert" hidden>
+          <i class="fa-solid fa-triangle-exclamation cf__error-icon" aria-hidden="true"></i>
+          <p class="cf__error-title">Couldn't load Codeforces stats</p>
+          <p class="cf__error-text">Codeforces may be busy or you may be offline. Please try again in a moment.</p>
+          <div class="cf__error-actions">
+            <button class="btn btn--primary" type="button" id="cfRetry">Try again</button>
+            <a class="btn btn--ghost" href="https://codeforces.com/profile/Naser_md" target="_blank" rel="noopener">Open profile on Codeforces</a>
+          </div>
+        </div>
+
+        <!-- Data (filled in by js/script.js) -->
+        <div id="cfContent" hidden>
+          <p class="cf__handle" id="cfHandle"></p>
+          <dl class="cf__stats">
+            <div class="cf__stat"><dt>Rating</dt><dd id="cfRating"></dd></div>
+            <div class="cf__stat"><dt>Max rating</dt><dd id="cfMaxRating"></dd></div>
+            <div class="cf__stat"><dt>Rank</dt><dd id="cfRank"></dd></div>
+            <div class="cf__stat"><dt>Max rank</dt><dd id="cfMaxRank"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Contact ========== -->
+    <section id="contact" class="contact container">
+      <h2 class="section-title">Contact</h2>
+      <p class="contact__intro">Have a question or an idea for a project? Send me a message.</p>
+
+      <!-- No backend: the form is validated and handled in js/script.js -->
+      <form class="form" id="contactForm" novalidate>
+        <div class="form__field">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+          <p class="form__error" id="nameError" aria-live="polite"></p>
+        </div>
+
+        <div class="form__field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required>
+          <p class="form__error" id="emailError" aria-live="polite"></p>
+        </div>
+
+        <div class="form__field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" maxlength="500" required></textarea>
+          <p class="form__count" id="messageCount">0 / 500</p>
+          <p class="form__error" id="messageError" aria-live="polite"></p>
+        </div>
+
+        <!-- Enabled by js/script.js only when every field is valid -->
+        <button class="btn btn--primary" type="submit" id="sendBtn" disabled>Send message</button>
+        <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Naser Almasoud</p>
+      <p>Time on site: <span id="visitTimer">0:00</span></p>
+      <a href="#about" class="site-footer__top">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>

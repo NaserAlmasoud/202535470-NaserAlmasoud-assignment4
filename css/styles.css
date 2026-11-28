@@ -1,0 +1,884 @@
+/* =========================================================
+   Portfolio styles
+   Built on css/theme.css (Personal Site Theme), which provides the
+   colour variables (dark palette), fonts and base element styles.
+   This file only lays out the portfolio's own sections.
+
+   1. Base tweaks
+   2. Layout helpers & buttons
+   3. Header & navigation
+   4. Sections: About, Skills, Projects, Codeforces, Contact
+   5. Footer
+   6. Animations
+   7. Responsive breakpoints
+   ========================================================= */
+
+/* ---------- 1. Base tweaks ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* keeps section titles visible under the sticky header */
+}
+
+body {
+  background: var(--bg);
+}
+
+img {
+  display: block;
+}
+
+/* Elements with the hidden attribute stay hidden even if a class sets display */
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -3rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* ---------- 2. Layout helpers & buttons ---------- */
+.container {
+  max-width: 960px; /* the theme's wide column */
+}
+
+section {
+  padding-block: var(--space-20);
+}
+
+.section-title {
+  margin-top: 0;
+  margin-bottom: var(--space-6);
+}
+
+/* Show/hide button next to a section title */
+.section-toggle {
+  float: right;
+  margin-top: -3.5rem; /* sit on the same line as the title above it */
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  cursor: pointer;
+}
+
+/* A collapsed section keeps only its title and button */
+.is-collapsed > :not(.section-title, .section-toggle) {
+  display: none;
+}
+
+/* Buttons reuse the theme's .btn base; these are the two variants */
+.btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.btn--ghost {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.btn--ghost:hover {
+  background: var(--bg-selection);
+  color: var(--ink);
+}
+
+.btn {
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* ---------- 3. Header & navigation ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.nav {
+  position: relative;
+  justify-content: space-between;
+  min-height: 4rem;
+  padding-block: var(--space-2);
+}
+
+/* Light mode: the theme file only has a dark palette, so override its colour tokens */
+[data-theme="light"] {
+  --bg: #f6f6fc;
+  --bg-raised: #ffffff;
+  --bg-sunken: #ebebf7;
+  --bg-selection: #d9daf5;
+  --ink: #1a1b45;
+  --ink-muted: #45478c;
+  --ink-faint: #5d60a0;
+  --accent: #3b3d8e;
+  --accent-hover: #2d2e6b;
+  --on-accent: #ffffff;
+  --accent-soft: #d9daf5;
+  --border-hairline: #d4d5ec;
+  --border-strong: #8f92c6;
+  --success: #1f7a4d;
+  --warning: #9a5b00;
+  --danger: #b3261e;
+  --shadow-float: 0 8px 24px rgba(26, 27, 69, 0.12);
+  color-scheme: light;
+}
+
+/* "What's your name?" looks like a small link under the greeting */
+.name-btn {
+  margin-bottom: var(--space-4);
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: var(--font-display);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Light/dark button: margin-left auto pushes it (and the menu) to the right */
+.theme-toggle {
+  margin-left: auto;
+  padding: var(--space-2);
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.nav__logo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nav .nav__logo {
+  color: var(--ink);
+  padding-inline: 0;
+}
+
+.nav__menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+/* Hamburger button: hidden on desktop, shown on small screens */
+.nav__toggle {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0.6rem;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.nav__bar {
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  transition: transform 0.2s;
+}
+
+.nav__toggle[aria-expanded="true"] .nav__bar:first-of-type {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.nav__toggle[aria-expanded="true"] .nav__bar:last-of-type {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* ---------- 4a. About ---------- */
+.about {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: calc(90vh - 4rem);
+}
+
+/* The greeting uses the theme's display size */
+.about__greeting {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 56px);
+  line-height: 1.07;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.about__greeting-text {
+  color: var(--accent);
+}
+
+.about__name {
+  font-size: 26px;
+  line-height: 32px;
+  color: var(--ink);
+}
+
+.about__tagline {
+  font-size: 20px;
+  line-height: 32px;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-4);
+}
+
+.about__intro {
+  margin: 0 0 var(--space-8);
+}
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.profile {
+  justify-self: center;
+}
+
+/* Avatars are the one place the theme allows a full radius */
+.about__photo {
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-hairline);
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.social-links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.social-links a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.social-links a:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* ---------- 4b. Skills ---------- */
+.skills__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+
+/* Skills use the theme's topic-pill tag style */
+.skills__list li {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* ---------- 4c. Projects ---------- */
+.section-intro {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-6);
+  color: var(--ink-muted);
+}
+
+.projects__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Category filter: pill buttons, the active one is filled */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-btn {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filter-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.filter-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.projects__selects {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.projects__selects select {
+  width: auto; /* the theme makes form fields full width */
+}
+
+.projects__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+/* Theme card: raised surface + hairline */
+.project {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.project:hover {
+  border-color: var(--border-strong);
+}
+
+.project:hover .project__title {
+  color: var(--accent);
+}
+
+/* Cover: a coloured panel with the category icon (no image download needed) */
+.project__cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+  font-size: 2.5rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.project__cover--ai {
+  background: linear-gradient(135deg, #3b3d8e, #5a3d8e);
+}
+
+.project__cover--data {
+  background: linear-gradient(135deg, #2b4f7a, #2d6b6b);
+}
+
+.project__cover--web {
+  background: linear-gradient(135deg, #3b3d8e, #2b5f8e);
+}
+
+.project__cover i {
+  opacity: 0.85;
+  transition: transform 0.3s;
+}
+
+.project:hover .project__cover i {
+  transform: scale(1.12);
+}
+
+.project__body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.project__meta {
+  margin: 0 0 var(--space-3);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.project__sample {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  color: var(--warning);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.project__title {
+  margin-bottom: var(--space-2);
+  transition: color 0.2s;
+}
+
+.project__desc {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-4);
+}
+
+/* Tech list sits at the bottom of the card and reads like an eyebrow label */
+.project__tech {
+  margin: auto 0 0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- 4d. Codeforces ---------- */
+.cf__panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  min-height: 12rem;
+}
+
+/* Loading */
+.cf__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 10rem;
+  font-family: var(--font-display);
+  color: var(--ink-muted);
+}
+
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error */
+.cf__error {
+  text-align: center;
+}
+
+.cf__error-icon {
+  font-size: 2rem;
+  color: var(--warning);
+  margin-bottom: var(--space-3);
+}
+
+.cf__error-title {
+  margin: 0 auto var(--space-2);
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.cf__error-text {
+  margin: 0 auto var(--space-6);
+  color: var(--ink-muted);
+}
+
+.cf__error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.cf__handle {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Four stat tiles */
+.cf__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin: 0 0 var(--space-8);
+}
+
+.cf__stat {
+  padding: var(--space-4);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+}
+
+.cf__stat dt {
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: var(--space-2);
+}
+
+.cf__stat dd {
+  margin: 0;
+  text-transform: capitalize; /* ranks come in lowercase, e.g. "specialist" */
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 4d-2. GitHub repositories ---------- */
+.gh__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); /* 2–3 columns on desktop, 1 on phones */
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.gh__repo {
+  padding: var(--space-4);
+  background: var(--bg-raised);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- 4e. Contact ---------- */
+.contact__intro {
+  margin: 0 0 var(--space-6);
+  color: var(--ink-muted);
+}
+
+.form {
+  max-width: 600px;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form__field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+  border-color: var(--accent);
+}
+
+.form .is-invalid {
+  border-color: var(--danger);
+}
+
+.form__error {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--danger);
+}
+
+.form__count {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-faint);
+  text-align: right;
+}
+
+.form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form__status {
+  margin: 0;
+}
+
+.form__status:empty {
+  display: none;
+}
+
+/* Feedback box under the button */
+.form__status--success,
+.form__status--error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.form__status--success {
+  color: var(--success);
+  border-left: 3px solid var(--success);
+}
+
+.form__status--error {
+  color: var(--danger);
+  border-left: 3px solid var(--danger);
+}
+
+.form button {
+  justify-self: start;
+}
+
+/* ---------- 5. Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border-hairline);
+  padding-block: var(--space-8);
+  font-size: 15px;
+}
+
+.site-footer .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* ---------- 6. Animations ---------- */
+
+/* One shared entrance: fade in while moving up a little */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* About text fades in when the page opens */
+.about__text {
+  animation: fadeUp 0.6s ease-out backwards;
+}
+
+/* Project cards fade in each time the filter rebuilds them */
+.project {
+  animation: fadeUp 0.4s ease-out backwards;
+}
+
+/* Hover: the card lifts slightly */
+.project:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-float);
+}
+
+/* Feedback messages slide in when they appear */
+.form__status--success,
+.form__status--error,
+.cf__error,
+#cfContent {
+  animation: fadeUp 0.3s ease-out backwards;
+}
+
+/* Sections below the first fade in as they scroll into view.
+   They are only hidden when JavaScript is running (the .js class),
+   so the content is never lost if the script fails. */
+.js main section:not(:first-child) {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.js main section.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 7. Responsive breakpoints ---------- */
+
+/* Tablet */
+@media (max-width: 900px) {
+  .projects__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cf__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 680px) {
+  section {
+    padding-block: var(--space-12);
+  }
+
+  .nav__toggle {
+    display: flex;
+  }
+
+  /* Menu becomes a floating panel under the header (the theme's .float style) */
+  .nav__menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+  }
+
+  .nav__menu.is-open {
+    display: flex;
+  }
+
+  .nav .nav__link {
+    display: block;
+    border-radius: var(--radius-md);
+  }
+
+  .about {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .profile {
+    order: -1;
+    justify-self: start;
+  }
+
+  .about__photo {
+    width: 160px;
+  }
+
+  .social-links {
+    justify-content: flex-start;
+  }
+
+  .projects__grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  .cf__panel {
+    padding: var(--space-4);
+  }
+
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Show scroll-in sections straight away */
+  .js main section:not(:first-child) {
+    opacity: 1;
+    transform: none;
+  }
+}
