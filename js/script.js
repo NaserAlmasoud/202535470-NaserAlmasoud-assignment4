@@ -11,6 +11,7 @@
    6. Time on site timer
    7. Light/dark mode toggle (state saved in localStorage)
    8. Show/hide sections (state saved in localStorage)
+   9. Highlight the nav link of the section on screen
    ========================================================= */
 
 /* ---------- 0. Greeting by time of day ---------- */
@@ -27,15 +28,37 @@ function setGreeting() {
   document.getElementById("name").value = name || "";
 }
 
-/* ---------- 0b. Ask for the visitor's name and remember it ---------- */
+/* ---------- 0b. Ask for the visitor's name (inline form) and remember it ---------- */
 function setupVisitorName() {
-  document.getElementById("nameBtn").addEventListener("click", () => {
-    const name = prompt("What's your name? (leave empty to forget it)");
-    if (name === null) return; // visitor pressed Cancel
+  const btn = document.getElementById("nameBtn");
+  const form = document.getElementById("nameForm");
+  const input = document.getElementById("nameInput");
 
-    if (name.trim()) localStorage.setItem("visitorName", name.trim());
-    else localStorage.removeItem("visitorName");
+  function showForm(show) {
+    form.hidden = !show;
+    btn.hidden = show;
+    btn.setAttribute("aria-expanded", String(show));
+    if (show) {
+      input.value = localStorage.getItem("visitorName") || "";
+      input.focus();
+    } else {
+      btn.focus();
+    }
+  }
+
+  btn.addEventListener("click", () => showForm(true));
+  document.getElementById("nameCancel").addEventListener("click", () => showForm(false));
+  form.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") showForm(false);
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (name) localStorage.setItem("visitorName", name);
+    else localStorage.removeItem("visitorName"); // empty box = forget the name
     setGreeting();
+    showForm(false);
   });
 }
 
@@ -318,6 +341,27 @@ function setupSectionToggles() {
   });
 }
 
+/* ---------- 9. Highlight the nav link of the section on screen ---------- */
+function setupActiveNav() {
+  const links = document.querySelectorAll(".nav__link");
+  const sections = [...document.querySelectorAll("main section[id]")];
+
+  function update() {
+    // current = the last section whose top has passed 40% of the screen height
+    let current = sections.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4).pop() || sections[0];
+    // at the very bottom the last section may never reach that line, so pick it directly
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = sections.at(-1);
+
+    links.forEach((link) => {
+      if (link.hash === `#${current.id}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
 /* Run everything once the HTML is ready */
 document.addEventListener("DOMContentLoaded", () => {
   setGreeting();
@@ -329,6 +373,8 @@ document.addEventListener("DOMContentLoaded", () => {
   startVisitTimer();
   setupThemeToggle();
   setupSectionToggles();
+  setupActiveNav();
+  document.getElementById("year").textContent = new Date().getFullYear();
   loadCodeforces();
   document.getElementById("cfRetry").addEventListener("click", loadCodeforces);
   loadGitHub();

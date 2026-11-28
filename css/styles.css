@@ -164,6 +164,30 @@ section {
   cursor: pointer;
 }
 
+/* Inline name form: input and buttons on one row, wraps on small screens */
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  max-width: 480px;
+}
+
+.name-form[hidden] {
+  display: none;
+}
+
+.name-form input {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+/* Current section in the nav (set by setupActiveNav in js/script.js) */
+.nav__link[aria-current="location"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 /* Light/dark button: margin-left auto pushes it (and the menu) to the right */
 .theme-toggle {
   margin-left: auto;
@@ -731,6 +755,12 @@ section {
 .site-footer p {
   margin: 0;
   color: var(--ink-muted);
+}
+
+.site-footer__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 /* ---------- 6. Animations ---------- */
